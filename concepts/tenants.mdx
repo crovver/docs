@@ -43,8 +43,26 @@ Set the email when the customer is created: pass `ownerEmail` to `createTenant`,
 An email added later from the browser, to a customer that was created without one, is stored but not trusted for sign-in. Otherwise anyone holding your public key could attach their own address to a customer. For a customer that already exists without one, set the email in the dashboard, under **Customers**.
 
 <Warning>
-  A customer with no billing email cannot open their billing page. Always pass the owner's email when you create a customer.
+  A customer with no billing email cannot open their billing page. Pass the owner's email whenever you have one.
 </Warning>
+
+## Phone, description and country
+
+A customer can also carry a phone number, a description and a country. All three are optional, and `createTenant` takes them as `ownerPhone`, `description` and `countryCode`. To change them later, call [`updateTenant`](/api-reference/tenants/update) from your backend, or edit the customer in the dashboard under **Customers**.
+
+- **Phone**: include the country code, starting with `+` (`+14155550123`). Crovver stores it in E.164 form and refuses a number that another customer in your organization already has. A customer with only a phone number is fine to create. Crovver sends no SMS, so that customer still needs an email to open their billing page.
+- **Description**: free text, up to 2000 characters.
+- **Country**: a two-letter ISO code, such as `US`.
+
+```typescript
+await crovver.createTenant({
+  externalTenantId: "merchant_042",
+  name: "Corner Stamp House",
+  externalUserId: "merchant_042_owner",
+  ownerPhone: "+14155550123",       // no email on file
+  countryCode: "US",
+});
+```
 
 ## Owner
 

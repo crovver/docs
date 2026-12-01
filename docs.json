@@ -194,6 +194,7 @@
             "icon": "users",
             "pages": [
               "api-reference/tenants/create",
+              "api-reference/tenants/update",
               "api-reference/tenants/list"
             ]
           },
