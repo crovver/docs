@@ -55,7 +55,7 @@ $tenant = $client->getTenant('workspace_abc123');
 
 The ID you pass as `externalTenantId` is your own ID for the customer. The dashboard lists the tenant under **Customers**. Pass `ownerEmail`: it becomes the customer's billing email, which the customer needs to sign in to their billing page. An email set in the dashboard is never overwritten.
 
-From 1.11.0 and 2.1.0, `CreateTenantRequest` also takes optional `ownerPhone` (with its country code, such as `+14155550123`), `description` and `countryCode`, and `Tenant` carries `phone`, `description` and `countryCode`. See [Phone, description and country](/concepts/tenants#phone-description-and-country).
+From 2.1.0, `CreateTenantRequest` also takes optional `ownerPhone` (with its country code, such as `+14155550123`), `description` and `countryCode`, and `Tenant` carries `phone`, `description` and `countryCode`. See [Phone, description and country](/concepts/tenants#phone-description-and-country).
 
 ```php
 $tenant = $client->createTenant(new CreateTenantRequest(
