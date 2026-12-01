@@ -48,7 +48,7 @@ An email added later from the browser, to a customer that was created without on
 
 ## Phone, description and country
 
-A customer can also carry a phone number, a description and a country. All three are optional, and `createTenant` takes them as `ownerPhone`, `description` and `countryCode`. You or your team can set or change them later on the customer, under **Customers**.
+A customer can also carry a phone number, a description and a country. All three are optional, and `createTenant` takes them as `ownerPhone`, `description` and `countryCode`. To change them later, call [`updateTenant`](/api-reference/tenants/update) from your backend, or edit the customer in the dashboard under **Customers**.
 
 - **Phone**: include the country code, starting with `+` (`+14155550123`). Crovver stores it in E.164 form and refuses a number that another customer in your organization already has. A customer with only a phone number is fine to create. Crovver sends no SMS, so that customer still needs an email to open their billing page.
 - **Description**: free text, up to 2000 characters.

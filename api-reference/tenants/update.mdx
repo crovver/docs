@@ -1,0 +1,128 @@
+---
+title: Update Tenant
+api: PATCH /api/public/tenants/{externalTenantId}
+description: Change a customer's name, email, phone, description or country after creating it.
+---
+
+Updates a customer your integration created, found by **your** ID for it, the `externalTenantId` you passed to [Create Tenant](/api-reference/tenants/create). Use it when the details change in your app, such as a merchant's new phone number.
+
+Send only the fields that change. An omitted field stays as it is, and `""` or `null` clears one. `name` cannot be cleared. Archiving a customer stays a dashboard action.
+
+An email set here **replaces** one your team set in the dashboard, and it is the address the customer's billing-page sign-in link goes to. Email and phone changes appear in the dashboard's activity log with the old and new values.
+
+## Path Parameters
+
+<ParamField path="externalTenantId" type="string" required>
+  Your ID for the customer, as passed to `createTenant`.
+</ParamField>
+
+## Request Body
+
+<ParamField body="name" type="string">
+  Display name. Up to 255 characters.
+</ParamField>
+
+<ParamField body="email" type="string | null">
+  The customer's billing email.
+</ParamField>
+
+<ParamField body="phone" type="string | null">
+  With its country code, starting with `+`, such as `+14155550123`. Spaces, dashes, dots and brackets are removed; the number is stored in E.164 form. Two customers in your organization cannot share a number.
+</ParamField>
+
+<ParamField body="description" type="string | null">
+  Free text shown on the customer's page in the dashboard. Up to 2000 characters.
+</ParamField>
+
+<ParamField body="countryCode" type="string | null">
+  ISO 3166-1 alpha-2, such as `US`. Case does not matter; it is stored upper-case.
+</ParamField>
+
+## Authentication
+
+Requires a **secret key** (`Authorization: Bearer sk_live_...`).
+
+<RequestExample>
+```bash cURL
+curl -X PATCH "https://app.crovver.com/api/public/tenants/merchant_042" \
+  -H "Authorization: Bearer sk_live_..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "phone": "+1 415-555-0123",
+    "email": "owner@cornerstamps.example"
+  }'
+```
+
+```typescript Node
+const { tenant } = await crovver.updateTenant("merchant_042", {
+  phone: "+14155550123",
+  email: "owner@cornerstamps.example",
+});
+```
+
+```php PHP
+use Crovver\Types\UpdateTenantRequest;
+
+$response = $client->updateTenant('merchant_042', new UpdateTenantRequest(
+    phone: '+14155550123',
+    email: 'owner@cornerstamps.example',
+));
+```
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "success": true,
+  "data": {
+    "tenant": {
+      "id": "uuid",
+      "externalTenantId": "merchant_042",
+      "name": "Corner Stamp House",
+      "slug": "merchant-042",
+      "email": "owner@cornerstamps.example",
+      "phone": "+14155550123",
+      "description": null,
+      "countryCode": "US",
+      "isActive": true,
+      "metadata": {},
+      "createdAt": "2026-12-01T00:00:00.000Z",
+      "updatedAt": "2026-12-02T00:00:00.000Z"
+    }
+  }
+}
+```
+
+```json 404 Not found
+{
+  "success": false,
+  "data": null,
+  "error": {
+    "message": "Tenant not found",
+    "code": "TENANT_NOT_FOUND"
+  }
+}
+```
+
+```json 409 Phone in use
+{
+  "success": false,
+  "data": null,
+  "error": {
+    "message": "Another customer already has this phone number",
+    "code": "PHONE_IN_USE"
+  }
+}
+```
+
+```json 400 Nothing to update
+{
+  "success": false,
+  "data": null,
+  "error": {
+    "message": "Nothing to update: send at least one of name, email, phone, description, countryCode",
+    "code": "VALIDATION_ERROR"
+  }
+}
+```
+</ResponseExample>

@@ -65,6 +65,8 @@ The ID you pass as `externalTenantId` is your own ID for the customer. The dashb
 
 From 2.1.0, `createTenant` also takes optional `ownerPhone` (with its country code, such as `+14155550123`), `description` and `countryCode`, and the returned `tenant` carries `phone`, `description` and `countryCode`. See [Phone, description and country](/concepts/tenants#phone-description-and-country).
 
+`updateTenant(externalTenantId, { name?, email?, phone?, description?, countryCode? })` changes a customer after creating it. Send only the fields that change; `null` clears one. See [Update Tenant](/api-reference/tenants/update).
+
 ## Plans
 
 ```typescript

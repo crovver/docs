@@ -67,6 +67,8 @@ $tenant = $client->createTenant(new CreateTenantRequest(
 ));
 ```
 
+`updateTenant($externalTenantId, new UpdateTenantRequest(...))` changes a customer's name, email, phone, description or country after creating it. Only the fields you set are sent; `''` clears one. See [Update Tenant](/api-reference/tenants/update).
+
 ## Plans
 
 ```php
