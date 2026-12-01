@@ -6,6 +6,8 @@ description: Create a tenant — a workspace (B2B) or an individual customer (D2
 
 Creates a new billing tenant in Crovver, listed as a **Customer** in the dashboard. For a **B2B** product, call this when a new workspace/organization is created in your app. For a **D2C** product, omit `externalTenantId`: the tenant is keyed on `externalUserId`, the same row a D2C checkout creates on its own if you skip this call.
 
+Every contact field is optional: a customer may have an email, a phone number, both or neither. You can also set the description and country here, the rest of what the customer's page in the dashboard shows.
+
 ## Request Body
 
 <ParamField body="externalTenantId" type="string">
@@ -26,6 +28,18 @@ Creates a new billing tenant in Crovver, listed as a **Customer** in the dashboa
 
 <ParamField body="ownerName" type="string">
   Display name of the billing owner
+</ParamField>
+
+<ParamField body="ownerPhone" type="string">
+  The customer's phone number, with its country code, starting with `+`, such as `+14155550123`. Spaces, dashes, dots and brackets are allowed and are removed; the number is stored in E.164 form. Two customers in your organization cannot share a number. Crovver stores the number only. It sends no SMS, and the billing page still signs customers in by email.
+</ParamField>
+
+<ParamField body="description" type="string">
+  Free text shown on the customer's page in the dashboard. Up to 2000 characters.
+</ParamField>
+
+<ParamField body="countryCode" type="string">
+  The customer's country as an ISO 3166-1 alpha-2 code, such as `US` or `NP`. Case does not matter; it is stored upper-case.
 </ParamField>
 
 <ParamField body="slug" type="string">
@@ -50,7 +64,21 @@ curl -X POST "https://app.crovver.com/api/public/tenants" \
     "name": "Acme Corp",
     "externalUserId": "user_123",
     "ownerEmail": "admin@acme.com",
-    "ownerName": "Jane Smith"
+    "ownerName": "Jane Smith",
+    "ownerPhone": "+1 415-555-0123",
+    "countryCode": "US"
+  }'
+```
+
+```bash cURL (phone only)
+curl -X POST "https://app.crovver.com/api/public/tenants" \
+  -H "Authorization: Bearer sk_live_..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "externalTenantId": "merchant_042",
+    "name": "Corner Stamp House",
+    "externalUserId": "merchant_042_owner",
+    "ownerPhone": "+14155550123"
   }'
 ```
 </RequestExample>
@@ -65,6 +93,9 @@ curl -X POST "https://app.crovver.com/api/public/tenants" \
       "externalTenantId": "workspace_abc123",
       "name": "Acme Corp",
       "slug": "acme-corp",
+      "phone": "+14155550123",
+      "description": null,
+      "countryCode": "US",
       "isActive": true,
       "createdAt": "2025-01-01T00:00:00Z"
     },
@@ -79,17 +110,32 @@ curl -X POST "https://app.crovver.com/api/public/tenants" \
 }
 ```
 
-```json 403 D2C organization
-{
-  "success": false,
-  "error": "This endpoint is restricted to B2B organizations."
-}
-```
-
 ```json 409 Duplicate
 {
   "success": false,
   "error": "Tenant ID or Slug already exists"
+}
+```
+
+```json 409 Phone in use
+{
+  "success": false,
+  "data": null,
+  "error": {
+    "message": "Another customer already has this phone number",
+    "code": "PHONE_IN_USE"
+  }
+}
+```
+
+```json 400 Invalid phone
+{
+  "success": false,
+  "data": null,
+  "error": {
+    "message": "Enter a valid phone number, including the country code (starting with +)",
+    "code": "VALIDATION_ERROR"
+  }
 }
 ```
 </ResponseExample>
